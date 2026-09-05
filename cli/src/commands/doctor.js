@@ -24,7 +24,7 @@ const doctorCommand = new Command()
     console.log(`  ✅ Node.js: ${process.version}`);
 
     // Helper: prints "install with <OS-specific command>" for a missing CLI
-    const { detectPlatform, getInstallSpec } = require('../services/cliInstall.js');
+    const { detectPlatform, getInstallSpec, getCliPath } = require('../services/cliInstall.js');
     const platform = detectPlatform();
     function osInstallHint(cli) {
       const spec = getInstallSpec(cli);
@@ -38,40 +38,55 @@ const doctorCommand = new Command()
       console.log('     (ou rode `ciclo init`, que instala automaticamente)');
     }
 
-    // acli (Atlassian CLI) + Jira auth
-    try {
-      const acliV = execaSync('acli', ['--version'], { encoding: 'utf8' }).stdout.trim().split('\n')[0];
-      console.log(`  ✅ acli (Atlassian CLI): ${acliV || 'installed'}`);
+        // acli (Atlassian CLI) + Jira auth
+    const acliPath = getCliPath('acli');
+    if (acliPath) {
       try {
-        execaSync('acli', ['jira', 'auth', 'status'], { stdio: 'ignore' });
-        console.log('     ✅ Jira auth: authenticated');
-      } catch {
+        const acliV = execaSync(acliPath, ['--version'], { encoding: 'utf8' }).stdout.trim().split('\n')[0];
+        console.log(`  ✅ acli (Atlassian CLI): ${acliV || 'installed'}`);
+        try {
+          execaSync(acliPath, ['jira', 'auth', 'status'], { stdio: 'ignore' });
+          console.log('     ✅ Jira auth: authenticated');
+        } catch {
+          toolFailures++;
+          console.log('     ❌ Jira auth: NOT authenticated. Run `acli jira auth login --web` (OAuth) or API token.');
+        }
+      } catch (err) {
         toolFailures++;
-        console.log('     ❌ Jira auth: NOT authenticated. Run `acli jira auth login --web` (OAuth) or API token.');
+        console.log(`  ❌ acli (Atlassian CLI): found but failed to run: ${err.message}`);
+        console.log('        Maybe the installation is incomplete or corrupted.');
       }
-    } catch {
+    } else {
       toolFailures++;
       console.log('  ❌ acli (Atlassian CLI): not found.');
       osInstallHint('acli');
     }
 
-    // gh (GitHub CLI) + auth
-    try {
-      const ghV = execaSync('gh', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0];
-      console.log(`  ✅ gh (GitHub CLI): ${ghV}`);
-      const authOutput = execaSync('gh', ['auth', 'status'], { encoding: 'utf8', stdio: [] }).stdout;
-      const match = authOutput.match(/Logged in to (\S+) account (\S+)/);
-      console.log(`     ✅ GitHub auth: ${match ? `authenticated as ${match[2]} (${match[1]})` : 'authenticated'}`);
-    } catch (err) {
-      toolFailures++;
-      const isAuthError = String(err.stderr || err.message || '').includes('not logged in');
-      if (isAuthError) {
-        console.log('  ❌ gh (GitHub CLI): installed but NOT authenticated. Run `gh auth login`.');
-      } else {
-        console.log('  ❌ gh (GitHub CLI): not found.');
-        osInstallHint('gh');
-        console.log('     Depois: `gh auth login`.');
+        // gh (GitHub CLI) + auth
+    const ghPath = getCliPath('gh');
+    if (ghPath) {
+      try {
+        const ghV = execaSync(ghPath, ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0];
+        console.log(`  ✅ gh (GitHub CLI): ${ghV}`);
+        const authOutput = execaSync(ghPath, ['auth', 'status'], { encoding: 'utf8', stdio: [] }).stdout;
+        const match = authOutput.match(/Logged in to (\S+) account (\S+)/);
+        console.log(`     ✅ GitHub auth: ${match ? `authenticated as ${match[2]} (${match[1]})` : 'authenticated'}`);
+      } catch (err) {
+        toolFailures++;
+        const isAuthError = String(err.stderr || err.message || '').includes('not logged in');
+        if (isAuthError) {
+          console.log('  ❌ gh (GitHub CLI): installed but NOT authenticated. Run `gh auth login`.');
+        } else {
+          console.log('  ❌ gh (GitHub CLI): not found.');
+          osInstallHint('gh');
+          console.log('     Depois: `gh auth login`.');
+        }
       }
+    } else {
+      toolFailures++;
+      console.log('  ❌ gh (GitHub CLI): not found.');
+      osInstallHint('gh');
+      console.log('     Depois: `gh auth login`.');
     }
 
     // Hermes Agent (runtime do agente)

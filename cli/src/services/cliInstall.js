@@ -7,6 +7,8 @@
 
 const os = require('node:os');
 const { execaCommandSync } = require('execa');
+const { existsSync } = require('node:fs');
+const { join, dirname } = require('node:path');
 
 const PLATFORMS = {
   darwin: 'macos',
@@ -39,6 +41,20 @@ function isCommandAvailable(cmd) {
       // try next candidate name
     }
   }
+
+  // If not found in PATH, check known installation locations
+  const homedir = os.homedir();
+  const isWin = process.platform === 'win32';
+  const locations = [
+    join(homedir, 'bin', isWin ? `${cmd}.exe` : cmd),
+    join(homedir, '.local', 'bin', isWin ? `${cmd}.exe` : cmd),
+  ];
+  for (const location of locations) {
+    if (existsSync(location)) {
+      return true;
+    }
+  }
+
   return false;
 }
 
@@ -61,7 +77,7 @@ const INSTALL_SPECS = {
     windows: {
       auto: [
         // Install to user-local bin dir (no admin needed)
-        'powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path $HOME\\bin | Out-Null; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile $HOME\\bin\\acli.exe"',
+        'powershell -NoProfile -Command "$binDir = \"$env:USERPROFILE\\\\bin\\\"; if (-not (Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir | Out-Null }; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile \"$binDir\\\\acli.exe\\\"; $envPath = [Environment]::GetEnvironmentVariable('Path', 'User'); if (-not $envPath.Split(';').Contains($binDir)) { [Environment]::SetEnvironmentVariable('Path', ($envPath + ';' + $binDir), 'User') }"',
       ],
       manual: [
         'powershell -NoProfile -Command "Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile acli.exe"',
@@ -193,6 +209,53 @@ function runCommand(cmd) {
   const { execa } = require('execa');
   // Use non-shell execa for structured output; fall back to shell for complex commands
   return execa(cmd, { shell: true, reject: false, timeout: 180000, env: process.env });
+}
+
+
+
+/**
+ * Get the full path to a CLI executable if available, otherwise null.
+ * Checks PATH and known installation locations.
+ * @param {'acli'|'gh'} cli
+ * @returns {string|null}
+ */
+function getCliPath(cli) {
+  if (isCommandAvailable(cli)) {
+    // If we are on Windows, we need to get the exact path from where/which.
+    // We'll try to get it via where/which, but if that fails, we fall back to known locations.
+    try {
+      if (process.platform === 'win32') {
+        const out = execaCommandSync(`where ${cli}`, { shell: true }).stdout.trim();
+        if (out) {
+          // where can return multiple lines, take the first one.
+          return out.split('\n')[0];
+        }
+      } else {
+        const out = execaCommandSync(`which ${cli}`, { shell: true }).stdout.trim();
+        if (out) {
+          return out;
+        }
+      }
+    } catch (_) {
+      // If we fail to get via where/which, fall back to known locations.
+    }
+    // Fall back to known locations.
+    const homedir = os.homedir();
+    const isWin = process.platform === 'win32';
+    const locations = [
+      join(homedir, 'bin', isWin ? `${cli}.exe` : cli),
+      join(homedir, '.local', 'bin', isWin ? `${cli}.exe` : cli),
+    ];
+    for (const location of locations) {
+      if (existsSync(location)) {
+        return location;
+      }
+    }
+    // If we got here, isCommandAvailable returned true but we didn't find a path? Should not happen.
+    // Return the cli name and hope it's in PATH.
+    return cli;
+  }
+  return null;
 }
 
 module.exports = {
