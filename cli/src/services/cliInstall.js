@@ -77,8 +77,8 @@ const INSTALL_SPECS = {
     windows: {
       auto: [
         // Install to user-local bin dir (no admin needed)
-        'powershell -NoProfile -Command "$binDir = \"$env:USERPROFILE\\\\bin\\\"; if (-not (Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir | Out-Null }; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile \"$binDir\\\\acli.exe\\\"; $envPath = [Environment]::GetEnvironmentVariable('Path', 'User'); if (-not $envPath.Split(';').Contains($binDir)) { [Environment]::SetEnvironmentVariable('Path', ($envPath + ';' + $binDir), 'User') }"',
-      ],
+        'powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path $HOME\\bin | Out-Null; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile $HOME\\bin\\acli.exe"',
+        'powershell -NoProfile -Command " = \":USERPROFILE\\\\bin\\\"; if (-not (Test-Path )) { New-Item -ItemType Directory -Path  | Out-Null }; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile \"\\\\acli.exe\\\";  = [Environment]::GetEnvironmentVariable(\\'Path\\', \\'User\\'); if (-not .Split(\\'\\\\;\\').Contains()) { [Environment]::SetEnvironmentVariable(\\'Path\\', ( + \\'\\\\;\\' + ), \\'User\\') }",'
       manual: [
         'powershell -NoProfile -Command "Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile acli.exe"',
         'Move-Item .\\acli.exe <pasta-em-PATH>\\acli.exe   # ex.: C:\\Users\\voce\\bin',
