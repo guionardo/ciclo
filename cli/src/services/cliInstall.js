@@ -77,7 +77,7 @@ const INSTALL_SPECS = {
     windows: {
       auto: [
         // Install to user-local bin dir (no admin needed)
-        'powershell -NoProfile -Command "$binDir = Join-Path $env:USERPROFILE bin; if (-not (Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir | Out-Null }; $acliExe = Join-Path $binDir acli.exe; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile $acliExe; $envPath = [Environment]::GetEnvironmentVariable(\'Path\', \'User\'); if (-not $envPath.Split(\';\').Contains($binDir)) { [Environment]::SetEnvironmentVariable(\'Path\', ($envPath + \';\' + $binDir), \'User\') }"',
+        'powershell -NoProfile -Command \"$binDir = Join-Path $env:USERPROFILE bin; if (-not (Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir | Out-Null }; $acliExe = Join-Path $binDir acli.exe; Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile $acliExe; $envPath = [Environment]::GetEnvironmentVariable(\'Path\', \'User\'); if (-not $envPath.Split(\';\').Contains($binDir)) { [Environment]::SetEnvironmentVariable(\'Path\', ($envPath + \';\' + $binDir), \'User\') }\"',
       ],
       manual: [
         'powershell -NoProfile -Command "Invoke-WebRequest -Uri https://acli.atlassian.com/windows/latest/acli_windows_amd64/acli.exe -OutFile acli.exe"',
@@ -266,4 +266,5 @@ module.exports = {
   printManualInstall,
   installCli,
   INSTALL_SPECS,
+  getCliPath,
 };
