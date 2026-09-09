@@ -6,7 +6,7 @@ const { execaSync } = require('execa');
 
 const doctorCommand = new Command()
   .command('doctor')
-  .description('Validate dependencies (acli/gh/Hermes) + ciclo project setup')
+  .description('Validate dependencies (acli/gh/opencode) + ciclo project setup')
   .action(async () => {
     const cwd = process.cwd();
     const configPath = join(cwd, '.ciclo', 'config.json');
@@ -89,17 +89,22 @@ const doctorCommand = new Command()
       console.log('     Depois: `gh auth login`.');
     }
 
-    // Hermes Agent (runtime do agente)
-    // Instalador oficial por SO: install.sh (Linux/macOS) | install.ps1 (Windows PowerShell)
-    const hermesInstall = process.platform === 'win32'
-      ? 'iex (irm https://hermes-agent.nousresearch.com/install.ps1)'
-      : 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash';
-    try {
-      const hV = execaSync('hermes', ['--version'], { encoding: 'utf8' }).stdout.trim().split('\n')[0];
-      console.log(`  ✅ Hermes Agent: ${hV}`);
-    } catch {
+    // opencode (AI coding agent — runtime do agente de código)
+    // Instalador oficial por SO: install script (Linux/macOS) | PowerShell (Windows)
+    const opencodePath = getCliPath('opencode');
+    if (opencodePath) {
+      try {
+        const oV = execaSync(opencodePath, ['--version'], { encoding: 'utf8' }).stdout.trim().split('\n')[0];
+        console.log(`  ✅ opencode: ${oV}`);
+      } catch (err) {
+        toolFailures++;
+        console.log(`  ❌ opencode: found but failed to run: ${err.message}`);
+        console.log('        Maybe the installation is incomplete or corrupted.');
+      }
+    } else {
       toolFailures++;
-      console.log(`  ❌ Hermes Agent: not found. Install with \`${hermesInstall}\` (see ROTEIRO-REPLICACAO Etapa 3).`);
+      console.log('  ❌ opencode: not found.');
+      osInstallHint('opencode');
     }
 
     // ------------------------------------------------------------------

@@ -3,7 +3,7 @@
  * Version of the ciclo framework.
  * @type {string}
  */
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 
 /**
  * Task states used in the ciclo workflow.

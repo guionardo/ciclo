@@ -10,10 +10,10 @@ const dim = (s) => `\x1b[2m${s}\x1b[0m`;
 const green = (s) => `\x1b[32m${s}\x1b[0m`;
 const cyan = (s) => `\x1b[36m${s}\x1b[0m`;
 
-// Instalador oficial do Hermes por SO: install.sh (Linux/macOS) | install.ps1 (Windows PowerShell)
-const hermesInstall = process.platform === 'win32'
-  ? 'PowerShell: iex (irm https://hermes-agent.nousresearch.com/install.ps1)'
-  : 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash';
+// Instalador oficial do opencode por SO: install script (Linux/macOS) | PowerShell (Windows)
+const opencodeInstall = process.platform === 'win32'
+  ? 'PowerShell: iwr https://opencode.ai/install.ps1 | iex'
+  : 'curl -fsSL https://opencode.ai/install | bash';
 
 function main() {
   const msg = `
@@ -21,7 +21,7 @@ ${green(bold('🎉 ciclo instalado com sucesso!'))} ${dim('(framework de IA para
 
 ${bold('Comandos essenciais:')}
   ${cyan('ciclo --version')}          confere a versão instalada
-  ${cyan('ciclo doctor')}             valida o ambiente (acli + gh + Hermes)
+  ${cyan('ciclo doctor')}             valida o ambiente (acli + gh + opencode)
   ${cyan('ciclo skills install')}     instala as skills do framework no Hermes (1ª vez)
   ${cyan('ciclo init')}               inicializa um projeto de dev (wizard)
   ${cyan('ciclo new "descrição"')}    cria a primeira task (local + issue no Jira)
@@ -33,7 +33,7 @@ ${bold('Próximos passos:')}
   2. ${cyan('cd /caminho/do/projeto')} → ${cyan('ciclo init')}   → inicializa o projeto
   3. ${cyan('ciclo new "Minha primeira feature"')} → primeira task
 
-${dim(`Pré-requisitos: Hermes Agent (${hermesInstall}), acli + gh (instalados pelo ciclo init).`)}
+${dim(`Pré-requisitos: opencode (${opencodeInstall}), acli + gh (instalados pelo ciclo init).`)}
 ${dim('Docs: https://github.com/guionardo/ciclo#readme · Roteiro completo: docs/ciclo/ROTEIRO-REPLICACAO.md')}
 `;
   process.stdout.write(msg);

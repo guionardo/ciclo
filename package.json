@@ -1,6 +1,6 @@
 {
   "name": "@ciclo/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ciclo — framework de IA para o ciclo de desenvolvimento (tasks → spec → código → review → deploy)",
   "main": "cli/src/index.js",
   "bin": {

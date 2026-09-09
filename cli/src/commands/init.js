@@ -303,6 +303,19 @@ const initCommand = new Command()
       }
     };
     await validateGitHub();
+
+    // 5.7. opencode check (REQUIRED — agente de código para implementação/review)
+    const validateOpencode = async () => {
+      if (!isCommandAvailable('opencode')) {
+        const ocOk = await ensureCliInstalled('opencode', !opts.yes);
+        if (!ocOk) {
+          console.error('\n✗ opencode é obrigatório (agente de código — implementação e review).');
+          console.error('   Instale (veja as instruções acima) e rode `ciclo init` novamente.');
+          process.exit(1);
+        }
+      }
+    };
+    await validateOpencode();
     if (!opts.yes) {
       console.log('\n🔧 Skill configuration (optional, enables AI-assisted features)');
       const skillCategories = [
@@ -531,7 +544,7 @@ async function ensureCliInstalled(cli, interactive) {
   if (isCommandAvailable(cli)) {
     return true;
   }
-  const names = { acli: 'ACLI (Atlassian CLI)', gh: 'GitHub CLI (gh)' };
+  const names = { acli: 'ACLI (Atlassian CLI)', gh: 'GitHub CLI (gh)', opencode: 'opencode (AI coding agent)' };
   console.log(`\n⚠️  ${names[cli] || cli} não encontrada no sistema.`);
   if (!interactive) {
     printManualInstall(cli);

@@ -3,6 +3,7 @@
 // Credenciais NÃO vêm de .env: Jira usa a sessão da ACLI e GitHub usa o gh (keyring).
 require('dotenv').config({ quiet: true });
 const { program } = require('commander');
+const { VERSION } = require('../src/types.js');
 const initCommand = require('../src/commands/init');
 const newCommand = require('../src/commands/new');
 const listCommand = require('../src/commands/list');
@@ -33,7 +34,7 @@ scheduleAutomaticCheck();
 program
  .name('ciclo')
  .description('Framework de IA para o ciclo de desenvolvimento')
- .version('0.1.0');
+ .version(VERSION);
 
 program.addCommand(initCommand);
 program.addCommand(newCommand);

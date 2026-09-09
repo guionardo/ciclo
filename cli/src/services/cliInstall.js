@@ -1,7 +1,8 @@
 // src/services/cliInstall.js
 // Platform detection + install/upgrade commands for the CLIs ciclo depends on:
-//   - acli  (Atlassian CLI, official) — required for Jira
-//   - gh    (GitHub CLI, official)    — required for GitHub operations
+//   - acli     (Atlassian CLI, official) — required for Jira
+//   - gh       (GitHub CLI, official)    — required for GitHub operations
+//   - opencode (AI coding agent)         — required for code implementation/review
 // Supports macOS, Windows and Linux. Detects the platform at runtime and returns
 // ready-to-run install commands (auto) and human-readable manual instructions.
 
@@ -132,6 +133,35 @@ const INSTALL_SPECS = {
         'sudo apt update',
         'sudo apt install gh -y',
         '# Fedora/RHEL: sudo dnf install -y \'dnf-command(config-manager)\' && sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo && sudo dnf install -y gh',
+      ],
+    },
+  },
+  opencode: {
+    name: 'opencode (AI coding agent)',
+    requiredFor: 'Implementação de código e review (agente dev)',
+    macos: {
+      auto: ['curl -fsSL https://opencode.ai/install | bash'],
+      manual: [
+        'curl -fsSL https://opencode.ai/install | bash',
+        '# ou: brew install sst/tap/opencode',
+        '# ou: npm install -g opencode-ai  (requer Node.js)',
+      ],
+    },
+    windows: {
+      auto: [
+        'powershell -NoProfile -Command "iwr https://opencode.ai/install.ps1 | iex"',
+      ],
+      manual: [
+        'PowerShell: iwr https://opencode.ai/install.ps1 | iex',
+        '# ou: npm install -g opencode-ai  (requer Node.js)',
+        '# WSL é recomendado pela opencode: https://opencode.ai/docs/windows-wsl/',
+      ],
+    },
+    linux: {
+      auto: ['curl -fsSL https://opencode.ai/install | bash'],
+      manual: [
+        'curl -fsSL https://opencode.ai/install | bash',
+        '# ou: npm install -g opencode-ai  (requer Node.js)',
       ],
     },
   },
